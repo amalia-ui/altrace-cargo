@@ -1,0 +1,534 @@
+{
+	"info": {
+		"_postman_id": "cargotrace-uas-final-api-collection",
+		"name": "CargoTrace Global Logistics Platform API",
+		"description": "Full REST API collection for CargoTrace – Global Shipment Visibility & Tracking Platform.\nIncludes Authentication (Sanctum), Shipments Lifecycle, Tracking Events & Geolocation, Delay & Exception Management, Carriers & Ports Master Data, and External Weather/Geocoding integrations.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost/CARGO%20TRACE/public/api",
+			"type": "string"
+		},
+		{
+			"key": "auth_token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "01. Authentication & Profile",
+			"item": [
+				{
+					"name": "Register Customer Account",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Global Forwarding Co\",\n    \"email\": \"partner@forwarding.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\",\n    \"phone\": \"+6281122334455\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/register",
+							"host": ["{{base_url}}"],
+							"path": ["register"]
+						},
+						"description": "Register a new Customer account into CargoTrace and receive a Sanctum bearer token."
+					}
+				},
+				{
+					"name": "Login (Admin / Operator / Customer)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var json = pm.response.json();",
+									"    if (json.data && json.data.token) {",
+									"        pm.collectionVariables.set('auth_token', json.data.token);",
+									"        console.log('Saved auth_token to collection variables: ' + json.data.token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@cargotrace.com\",\n    \"password\": \"password123\",\n    \"device_name\": \"Postman-API-Client\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/login",
+							"host": ["{{base_url}}"],
+							"path": ["login"]
+						},
+						"description": "Authenticate user credentials. Automatically updates {{auth_token}} in the Postman collection environment."
+					}
+				},
+				{
+					"name": "Get Authenticated User Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"url": {
+							"raw": "{{base_url}}/user",
+							"host": ["{{base_url}}"],
+							"path": ["user"]
+						},
+						"description": "Retrieve current user details, role, permissions, and associated profile information."
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"url": {
+							"raw": "{{base_url}}/logout",
+							"host": ["{{base_url}}"],
+							"path": ["logout"]
+						},
+						"description": "Revoke current personal access token and terminate session."
+					}
+				}
+			]
+		},
+		{
+			"name": "02. Shipments Management",
+			"item": [
+				{
+					"name": "List Shipments (Paginated & Filterable)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"url": {
+							"raw": "{{base_url}}/shipments?page=1&per_page=10&transport_mode=SEA&status=IN_TRANSIT",
+							"host": ["{{base_url}}"],
+							"path": ["shipments"],
+							"query": [
+								{ "key": "page", "value": "1" },
+								{ "key": "per_page", "value": "10" },
+								{ "key": "transport_mode", "value": "SEA", "description": "SEA | AIR | LAND" },
+								{ "key": "status", "value": "IN_TRANSIT", "description": "CREATED | BOOKED | PICKED_UP | IN_TRANSIT | DELIVERED" },
+								{ "key": "search", "value": "", "disabled": true }
+							]
+						},
+						"description": "Retrieve shipments with RBAC scope (Admin/Operator sees all; Customer sees only their own)."
+					}
+				},
+				{
+					"name": "Create New Shipment (With Manifest Items)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"carrier_id\": 1,\n    \"customer_id\": 3,\n    \"origin_id\": 1,\n    \"destination_id\": 6,\n    \"transport_mode\": \"SEA\",\n    \"cargo_type\": \"ELECTRONICS\",\n    \"vessel_flight_truck_name\": \"MV Ocean Titan 402\",\n    \"total_weight_kg\": 18500.50,\n    \"total_volume_cbm\": 62.00,\n    \"current_latitude\": -6.1018,\n    \"current_longitude\": 106.8833,\n    \"expected_departure\": \"2026-12-01 08:00:00\",\n    \"expected_arrival\": \"2026-12-08 17:00:00\",\n    \"items\": [\n        {\n            \"item_name\": \"Lithium-Ion Battery Packs\",\n            \"quantity\": 200,\n            \"weight_kg\": 8500.00,\n            \"volume_cbm\": 25.00,\n            \"hs_code\": \"8507.60\",\n            \"package_type\": \"Palletized Crates\"\n        },\n        {\n            \"item_name\": \"Semiconductor Control Units\",\n            \"quantity\": 1500,\n            \"weight_kg\": 10000.50,\n            \"volume_cbm\": 37.00,\n            \"hs_code\": \"8542.31\",\n            \"package_type\": \"Anti-Static Cases\"\n        }\n    ]\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/shipments",
+							"host": ["{{base_url}}"],
+							"path": ["shipments"]
+						},
+						"description": "Create shipment with auto-generated shipment number (e.g., CT-2026-XXXXX), initial CREATED state, audit trail, and items."
+					}
+				},
+				{
+					"name": "Get Shipment Details by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"url": {
+							"raw": "{{base_url}}/shipments/1",
+							"host": ["{{base_url}}"],
+							"path": ["shipments", "1"]
+						},
+						"description": "Retrieve full shipment profile including manifest items, origin, destination, carrier, and real-time coordinates."
+					}
+				},
+				{
+					"name": "Update Shipment Status / Details",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"IN_TRANSIT\",\n    \"notes\": \"Vessel cleared Singapore Straits and proceeding to destination at 18.2 knots.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/shipments/1",
+							"host": ["{{base_url}}"],
+							"path": ["shipments", "1"]
+						},
+						"description": "Update shipment status (strict transition rules: CREATED -> BOOKED -> PICKED_UP -> IN_TRANSIT -> DELIVERED)."
+					}
+				},
+				{
+					"name": "Delete Shipment (Admin Only)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"url": {
+							"raw": "{{base_url}}/shipments/1",
+							"host": ["{{base_url}}"],
+							"path": ["shipments", "1"]
+						},
+						"description": "Soft or hard delete shipment. Restricted strictly to users with role=ADMIN."
+					}
+				}
+			]
+		},
+		{
+			"name": "03. Tracking & Waypoints",
+			"item": [
+				{
+					"name": "Get Shipment Tracking Timeline",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"url": {
+							"raw": "{{base_url}}/shipments/1/tracking",
+							"host": ["{{base_url}}"],
+							"path": ["shipments", "1", "tracking"]
+						},
+						"description": "Get chronological tracking milestones, latitude/longitude, event types, and associated weather conditions."
+					}
+				},
+				{
+					"name": "Record Tracking Event (Checkpoint / Waypoint)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"event_type\": \"CHECKPOINT_REACHED\",\n    \"status\": \"IN_TRANSIT\",\n    \"location_name\": \"Malacca Strait Waypoint Alpha\",\n    \"latitude\": 2.8911,\n    \"longitude\": 101.4288,\n    \"description\": \"Vessel safely transited southern TSS sector, speed 17.5 knots, sea state moderate.\",\n    \"event_time\": \"2026-11-25 10:15:00\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/shipments/1/tracking",
+							"host": ["{{base_url}}"],
+							"path": ["shipments", "1", "tracking"]
+						},
+						"description": "Appends a new chronological tracking event, updates shipment current location and triggers notifications."
+					}
+				}
+			]
+		},
+		{
+			"name": "04. Exceptions & Risk Management",
+			"item": [
+				{
+					"name": "Get Shipment Exceptions",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"url": {
+							"raw": "{{base_url}}/shipments/1/exceptions",
+							"host": ["{{base_url}}"],
+							"path": ["shipments", "1", "exceptions"]
+						},
+						"description": "List all operational incidents (Customs hold, port congestion, weather delay, damage, etc.) for a shipment."
+					}
+				},
+				{
+					"name": "Log New Exception Incident",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"exception_type\": \"WEATHER_DELAY\",\n    \"severity\": \"HIGH\",\n    \"description\": \"Tropical cyclone alert in South China Sea; master diverted course 180 nautical miles eastward.\",\n    \"delay_hours\": 36.0\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/shipments/1/exceptions",
+							"host": ["{{base_url}}"],
+							"path": ["shipments", "1", "exceptions"]
+						},
+						"description": "Log an operational disruption. Automatically adjusts shipment estimated arrival (ETA) and delay status."
+					}
+				},
+				{
+					"name": "Update / Resolve Exception",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"RESOLVED\",\n    \"resolution_notes\": \"Storm passed. Vessel returned to primary shipping lane at increased cruising speed of 21 knots.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/exceptions/1",
+							"host": ["{{base_url}}"],
+							"path": ["exceptions", "1"]
+						},
+						"description": "Update status to INVESTIGATING or RESOLVED. Recalculates delay status upon resolution."
+					}
+				}
+			]
+		},
+		{
+			"name": "05. Master Data (Carriers & Locations)",
+			"item": [
+				{
+					"name": "List Carriers",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"url": {
+							"raw": "{{base_url}}/carriers?mode=SEA",
+							"host": ["{{base_url}}"],
+							"path": ["carriers"],
+							"query": [
+								{ "key": "mode", "value": "SEA", "description": "Filter by SEA | AIR | LAND" }
+							]
+						},
+						"description": "List global logistics carriers, modes, contact details, and fleet identification codes."
+					}
+				},
+				{
+					"name": "Create Carrier (Admin/Operator)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"CMA CGM Ocean Alliance\",\n    \"code\": \"CMACGM\",\n    \"mode\": \"SEA\",\n    \"contact_email\": \"ops.global@cmacgm.com\",\n    \"contact_phone\": \"+33 4 88 91 90 00\",\n    \"is_active\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/carriers",
+							"host": ["{{base_url}}"],
+							"path": ["carriers"]
+						},
+						"description": "Register a new carrier line into master data."
+					}
+				},
+				{
+					"name": "List Global Locations / Ports",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"url": {
+							"raw": "{{base_url}}/locations?type=PORT&country=Indonesia",
+							"host": ["{{base_url}}"],
+							"path": ["locations"],
+							"query": [
+								{ "key": "type", "value": "PORT", "description": "PORT | AIRPORT | WAREHOUSE | BORDER_CHECKPOINT" },
+								{ "key": "country", "value": "Indonesia" }
+							]
+						},
+						"description": "Fetch geographical locations, coordinates, operational status, and port facilities."
+					}
+				},
+				{
+					"name": "Create Location (Admin/Operator)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"code\": \"IDPNK\",\n    \"name\": \"Port of Dwikora (Pontianak)\",\n    \"type\": \"PORT\",\n    \"city\": \"Pontianak\",\n    \"country\": \"Indonesia\",\n    \"latitude\": -0.0242,\n    \"longitude\": 109.3377,\n    \"operational_status\": \"OPERATIONAL\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/locations",
+							"host": ["{{base_url}}"],
+							"path": ["locations"]
+						},
+						"description": "Register a new port, airport, or inland logistics hub."
+					}
+				}
+			]
+		},
+		{
+			"name": "06. External Integrations (Weather & Geocode)",
+			"item": [
+				{
+					"name": "Open-Meteo Weather Forecast",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"url": {
+							"raw": "{{base_url}}/external/weather?latitude=-6.1018&longitude=106.8833",
+							"host": ["{{base_url}}"],
+							"path": ["external", "weather"],
+							"query": [
+								{ "key": "latitude", "value": "-6.1018", "description": "Latitude coordinate" },
+								{ "key": "longitude", "value": "106.8833", "description": "Longitude coordinate" }
+							]
+						},
+						"description": "Live weather conditions (temperature, wind speed, wind direction, weathercode) with graceful deterministic fallback."
+					}
+				},
+				{
+					"name": "Nominatim Geocoding Search",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"url": {
+							"raw": "{{base_url}}/external/geocode?query=Tanjung+Priok",
+							"host": ["{{base_url}}"],
+							"path": ["external", "geocode"],
+							"query": [
+								{ "key": "query", "value": "Tanjung Priok", "description": "Port, city or address query" }
+							]
+						},
+						"description": "Real-time geographical search via OpenStreetMap Nominatim with graceful fallback."
+					}
+				}
+			]
+		},
+		{
+			"name": "07. Live Telemetry & AIS/ADS-B Ingestion",
+			"item": [
+				{
+					"name": "Driver Live GPS Telemetry Ping",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Authorization", "value": "Bearer {{auth_token}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"latitude\": -5.4210,\n    \"longitude\": 105.2890,\n    \"speed\": 42.5,\n    \"heading\": 180,\n    \"accuracy\": 6.5,\n    \"device_name\": \"Driver Samsung Galaxy S23 (HTML5 Geolocation)\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/shipments/1/live-gps",
+							"host": ["{{base_url}}"],
+							"path": ["shipments", "1", "live-gps"]
+						},
+						"description": "Live GPS ingestion from driver mobile browser via HTML5 Geolocation API. Automatically activates GPS_ACTUAL status."
+					}
+				},
+				{
+					"name": "Marine AIS Packet Ingestion",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"mmsi\": \"525000001\",\n    \"latitude\": 1.1524,\n    \"longitude\": 103.9512,\n    \"sog_knots\": 17.2,\n    \"cog_degrees\": 48,\n    \"vessel_name\": \"MV Nusantara Voyager\",\n    \"navigational_status\": \"Under way using engine\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/tracking/ais-ingest",
+							"host": ["{{base_url}}"],
+							"path": ["tracking", "ais-ingest"]
+						},
+						"description": "Ingest real-time maritime AIS NMEA transponder position report for container vessels."
+					}
+				},
+				{
+					"name": "Aircraft ADS-B State Vector Ingestion",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"icao24\": \"7c6000\",\n    \"callsign\": \"CLX8012\",\n    \"latitude\": 14.2500,\n    \"longitude\": 108.5000,\n    \"altitude_feet\": 36000,\n    \"velocity_kmh\": 910.0,\n    \"true_track_degrees\": 42\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/tracking/adsb-ingest",
+							"host": ["{{base_url}}"],
+							"path": ["tracking", "adsb-ingest"]
+						},
+						"description": "Ingest aircraft ADS-B Mode-S transponder state vector for cargo freighters."
+					}
+				},
+				{
+					"name": "Live OpenSky Network ADS-B Stream",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/tracking/adsb-live",
+							"host": ["{{base_url}}"],
+							"path": ["tracking", "adsb-live"]
+						},
+						"description": "Query public OpenSky Network for live cargo aircraft state vectors."
+					}
+				}
+			]
+		}
+	]
+}

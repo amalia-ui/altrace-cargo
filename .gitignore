@@ -1,0 +1,45 @@
+/vendor
+/node_modules
+/.pnp
+.pnp.js
+
+# Environment and Local Config (CRITICAL: Do NOT commit secrets)
+.env
+.env.backup
+.env.production
+*.env
+
+# Laravel Storage & Cache
+/storage/*.key
+/storage/app/*
+!/storage/app/.gitignore
+/storage/framework/cache/*
+!/storage/framework/cache/.gitignore
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/testing/*
+!/storage/framework/testing/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+
+# PHPUnit & Testing Caches
+.phpunit.result.cache
+
+# Temporary & Scratch Files
+/scratch
+*.tmp
+*.log
+
+# IDE & OS Specific
+.idea
+.vscode
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
+Revisi.txt
