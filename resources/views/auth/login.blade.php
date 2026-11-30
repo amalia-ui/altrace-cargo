@@ -101,7 +101,7 @@
         }
     </style>
 </head>
-<body class="bg-navy-900 text-ivory-200 min-h-screen flex items-center justify-center p-4 sm:p-6 relative overflow-hidden shipping-grid selection:bg-gold-500 selection:text-navy-950">
+<body class="bg-navy-900 text-ivory-200 min-h-screen flex items-center justify-center p-4 sm:p-6 py-8 sm:py-12 relative overflow-x-hidden overflow-y-auto shipping-grid selection:bg-gold-500 selection:text-navy-950">
 
     <!-- Global Shipping Route Vector Illustration Background Overlay -->
     <div class="absolute inset-0 pointer-events-none opacity-25 overflow-hidden flex items-center justify-center">
@@ -119,10 +119,10 @@
     </div>
 
     <!-- Main Container: Dual-Column Logistics Layout on Desktop -->
-    <div class="relative z-10 w-full max-w-4xl mx-auto flex flex-col lg:flex-row items-stretch rounded-3xl bg-navy-850/95 backdrop-blur-2xl border border-gold-500/40 glow-box-gold overflow-hidden shadow-2xl">
+    <div class="relative z-10 w-full max-w-4xl mx-auto flex flex-col lg:flex-row items-stretch rounded-3xl bg-navy-850/95 backdrop-blur-2xl border border-gold-500/40 glow-box-gold overflow-hidden shadow-2xl my-auto">
 
         <!-- Left Column: European Logistics Radar Hero -->
-        <div class="lg:w-5/12 p-8 sm:p-10 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-850 border-b lg:border-b-0 lg:border-r border-navy-700/80 flex flex-col justify-between relative">
+        <div class="lg:w-5/12 p-6 sm:p-8 lg:p-10 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-850 border-b lg:border-b-0 lg:border-r border-navy-700/80 flex flex-col justify-between relative">
             
             <!-- Brand Badge -->
             <div>
@@ -172,7 +172,7 @@
         </div>
 
         <!-- Right Column: Authentication Card -->
-        <div class="lg:w-7/12 p-8 sm:p-10 flex flex-col justify-between space-y-6">
+        <div class="lg:w-7/12 p-6 sm:p-8 lg:p-10 flex flex-col justify-between space-y-6">
             
             <!-- Card Header: Title & Language Switcher -->
             <div class="flex items-center justify-between border-b border-navy-700 pb-4">

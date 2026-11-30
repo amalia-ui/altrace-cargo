@@ -31,6 +31,10 @@
 /scratch
 *.tmp
 *.log
+*.zip
+*.sql
+.env.infinityfree
+
 
 # IDE & OS Specific
 .idea
