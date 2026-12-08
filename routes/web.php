@@ -54,6 +54,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
     Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 
+    // Switch demo account: logs out current session and redirects to /login
+    Route::post('/switch-account', [AuthController::class, 'switchAccount'])->name('auth.switch-account');
+
     // Shipments (Read-access for all authenticated users; Customers restricted to own shipments in controller)
     Route::get('/shipments/export', [ShipmentController::class, 'export'])->name('shipments.export');
     Route::get('/shipments', [ShipmentController::class, 'index'])->name('shipments.index');

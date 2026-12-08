@@ -90,4 +90,32 @@ class AuthController extends Controller
 
         return redirect()->route('login')->with('success', __('messages.logout_success'));
     }
+
+    /**
+     * End the active session and redirect to the login page so the user must re-authenticate
+     * before entering another role (ADMIN, OPERATOR, or CUSTOMER).
+     */
+    public function switchAccount(Request $request)
+    {
+        $role = strtoupper((string) $request->input('role', ''));
+        $emailMap = [
+            'ADMIN' => 'admin@cargotrace.com',
+            'OPERATOR' => 'operator@cargotrace.com',
+            'CUSTOMER' => 'sultan@cargotrace.com',
+        ];
+        $targetEmail = $emailMap[$role] ?? null;
+
+        $user = Auth::user();
+        if ($user) {
+            AuditService::log($user, 'LOGOUT', 'User', $user->id, null, null, "User {$user->email} logged out to switch account");
+        }
+
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()
+            ->route('login', $targetEmail ? ['email' => $targetEmail] : [])
+            ->with('success', __('messages.switch_requires_login', ['role' => $role ?: 'USER']));
+    }
 }

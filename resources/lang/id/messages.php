@@ -19,6 +19,7 @@ return [
     'logout_success' => 'Anda telah berhasil keluar.',
     'invalid_credentials' => 'Email atau kata sandi yang Anda masukkan tidak sesuai.',
     'demo_switched' => 'Berhasil beralih ke akun demo :name (:role).',
+    'switch_requires_login' => 'Sesi akun sebelumnya telah ditutup. Silakan login kembali untuk masuk sebagai :role.',
     'locale_changed' => 'Bahasa berhasil diubah.',
     'threshold_updated' => 'Parameter ambang batas keterlambatan (delay threshold) berhasil diperbarui.',
 ];

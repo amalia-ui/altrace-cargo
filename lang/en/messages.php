@@ -19,6 +19,7 @@ return [
     'logout_success' => 'Successfully logged out.',
     'invalid_credentials' => 'Invalid email or password combination.',
     'demo_switched' => 'Switched to demo account :name (:role).',
+    'switch_requires_login' => 'Previous session closed. Please sign in to continue as :role.',
     'locale_changed' => 'Display language updated successfully.',
     'threshold_updated' => 'Delay severity calculation thresholds updated successfully.',
 ];

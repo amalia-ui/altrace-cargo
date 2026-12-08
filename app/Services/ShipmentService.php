@@ -139,14 +139,12 @@ class ShipmentService
             ]);
 
             // Notification
-            Notification::create([
-                'user_id' => $shipment->customer_id,
-                'shipment_id' => $shipment->id,
-                'type' => 'STATUS_UPDATE',
-                'title' => "Shipment Created: {$shipment->shipment_number}",
-                'message' => "Your shipment from {$origin->name} to {$destination->name} has been initiated.",
-                'is_read' => false,
-            ]);
+            Notification::notifyShipmentStakeholders(
+                $shipment,
+                'STATUS_UPDATE',
+                "Shipment Created: {$shipment->shipment_number}",
+                "Shipment from {$origin->name} to {$destination->name} has been initiated."
+            );
 
             AuditService::log(
                 $actor,
@@ -215,27 +213,21 @@ class ShipmentService
             'is_exception' => false,
         ], $actor);
 
-        // In-app notifications for customer
-        if ($shipment->customer_id) {
-            Notification::create([
-                'user_id' => $shipment->customer_id,
-                'shipment_id' => $shipment->id,
-                'type' => 'STATUS_UPDATE',
-                'title' => "Shipment {$newStatus}: {$shipment->shipment_number}",
-                'message' => "Shipment status changed from {$oldStatus} to {$newStatus}. {$desc}",
-                'is_read' => false,
-            ]);
+        // In-app notifications for customer and operational staff
+        Notification::notifyShipmentStakeholders(
+            $shipment,
+            'STATUS_UPDATE',
+            "Shipment {$newStatus}: {$shipment->shipment_number}",
+            "Shipment status changed from {$oldStatus} to {$newStatus}. {$desc}"
+        );
 
-            if ($shipment->delay_status === 'DELAYED' && $newStatus !== 'DELIVERED') {
-                Notification::create([
-                    'user_id' => $shipment->customer_id,
-                    'shipment_id' => $shipment->id,
-                    'type' => 'DELAY_ALERT',
-                    'title' => "Delay Detected: {$shipment->shipment_number}",
-                    'message' => "Shipment {$shipment->shipment_number} has experienced an arrival delay.",
-                    'is_read' => false,
-                ]);
-            }
+        if ($shipment->delay_status === 'DELAYED' && $newStatus !== 'DELIVERED') {
+            Notification::notifyShipmentStakeholders(
+                $shipment,
+                'DELAY_ALERT',
+                "Delay Detected: {$shipment->shipment_number}",
+                "Shipment {$shipment->shipment_number} has experienced an arrival delay."
+            );
         }
 
         AuditService::log(

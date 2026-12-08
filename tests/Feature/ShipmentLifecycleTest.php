@@ -285,4 +285,39 @@ class ShipmentLifecycleTest extends TestCase
         $response24h = $this->actingAs($this->operator)->get('/dashboard?time_filter=24h');
         $response24h->assertStatus(200);
     }
+
+    public function test_shipment_creation_sends_bell_notifications_to_customer_and_operators(): void
+    {
+        $service = app(ShipmentService::class);
+        $shipment = $service->createShipment([
+            'customer_id' => $this->customer->id,
+            'carrier_id' => $this->carrier->id,
+            'origin_location_id' => $this->origin->id,
+            'destination_location_id' => $this->dest->id,
+            'transport_mode' => 'AIR',
+            'cargo_type' => 'ELECTRONICS',
+            'vehicle_identifier' => 'Freighter B777F',
+            'total_weight_kg' => 5000,
+            'total_volume_cbm' => 15,
+            'expected_departure' => now(),
+            'expected_arrival' => now()->addDays(2),
+        ], $this->operator);
+
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $this->customer->id,
+            'shipment_id' => $shipment->id,
+        ]);
+        $this->assertDatabaseHas('notifications', [
+            'user_id' => $this->operator->id,
+            'shipment_id' => $shipment->id,
+        ]);
+
+        $custDash = $this->actingAs($this->customer)->get('/dashboard');
+        $custDash->assertStatus(200);
+        $custDash->assertSee("Shipment Created: {$shipment->shipment_number}");
+
+        $opDash = $this->actingAs($this->operator)->get('/dashboard');
+        $opDash->assertStatus(200);
+        $opDash->assertSee("Shipment Created: {$shipment->shipment_number}");
+    }
 }

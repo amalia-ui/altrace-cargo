@@ -328,14 +328,15 @@
                         $unreadCount = Auth::user()->notifications()->where('is_read', false)->count();
                     @endphp
                     <div class="relative" x-data="{ open: false }">
-                        <button onclick="document.getElementById('notif-menu').classList.toggle('hidden')" 
-                                class="relative p-2 rounded-lg bg-navy-800 border border-navy-700 hover:border-slate-500 text-slate-300 hover:text-white transition">
+                        <button onclick="document.getElementById('notif-menu').classList.toggle('hidden'); document.getElementById('demo-menu')?.classList.add('hidden')" 
+                                class="relative p-2 rounded-lg bg-navy-800 border border-navy-700 hover:border-slate-500 text-slate-300 hover:text-white transition"
+                                title="Notifikasi Pengiriman">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
                             </svg>
                             @if($unreadCount > 0)
-                                <span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-gold-500 text-[10px] font-black text-midnight-950">
-                                    {{ $unreadCount }}
+                                <span class="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-gold-500 text-[10px] font-black text-navy-950 shadow">
+                                    {{ $unreadCount > 9 ? '9+' : $unreadCount }}
                                 </span>
                             @endif
                         </button>
@@ -351,14 +352,28 @@
                                     </form>
                                 @endif
                             </div>
-                            <div class="max-h-64 overflow-y-auto divide-y divide-navy-750 text-xs">
-                                @forelse(Auth::user()->notifications()->limit(6)->get() as $n)
+                            <div class="max-h-72 overflow-y-auto divide-y divide-navy-750 text-xs">
+                                @forelse(Auth::user()->notifications()->limit(8)->get() as $n)
                                     <div class="py-2.5 px-2 hover:bg-navy-800/50 rounded-lg {{ $n->is_read ? 'opacity-60' : 'bg-navy-800/30' }}">
                                         <div class="flex justify-between items-start gap-2">
-                                            <span class="font-semibold text-slate-100">{{ $n->title }}</span>
+                                            @if($n->shipment_id)
+                                                <a href="{{ route('shipments.show', $n->shipment_id) }}" class="font-semibold text-slate-100 hover:text-gold-300 transition">
+                                                    {{ $n->title }}
+                                                </a>
+                                            @else
+                                                <span class="font-semibold text-slate-100">{{ $n->title }}</span>
+                                            @endif
                                             <span class="text-[10px] text-slate-400 whitespace-nowrap">{{ $n->created_at->diffForHumans() }}</span>
                                         </div>
                                         <p class="text-slate-300 text-[11px] mt-0.5 leading-snug">{{ $n->message }}</p>
+                                        @if(!$n->is_read)
+                                            <form action="{{ route('notifications.read', $n->id) }}" method="POST" class="mt-1.5">
+                                                @csrf
+                                                <button type="submit" class="text-[10px] text-gold-400 hover:text-gold-300 font-semibold hover:underline">
+                                                    ✓ Tandai dibaca
+                                                </button>
+                                            </form>
+                                        @endif
                                     </div>
                                 @empty
                                     <p class="text-center py-4 text-slate-400 text-xs">Tidak ada notifikasi baru.</p>
@@ -367,15 +382,61 @@
                         </div>
                     </div>
 
-                    <!-- Active Role Badge (Re-login via Logout required to switch accounts) -->
-                    <div class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 border border-navy-700 text-xs font-medium text-slate-200"
-                         title="{{ __('app.active_account') }}: {{ Auth::user()->role }}">
-                        <span class="w-2 h-2 rounded-full 
-                            @if(Auth::user()->isAdmin()) bg-burgundy-500 
-                            @elseif(Auth::user()->isOperator()) bg-gold-400 
-                            @else bg-slate-400 @endif">
-                        </span>
-                        <span class="font-mono text-[10px] sm:text-[11px] font-bold">{{ Auth::user()->role }}</span>
+                    <!-- Demo Role Switcher (Logs out and redirects to /login for re-authentication) -->
+                    <div class="relative">
+                        <button onclick="document.getElementById('demo-menu').classList.toggle('hidden'); document.getElementById('notif-menu')?.classList.add('hidden')" 
+                                class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 border border-navy-700 hover:border-gold-500/50 text-xs font-medium text-slate-200 transition">
+                            <span class="w-2 h-2 rounded-full 
+                                @if(Auth::user()->isAdmin()) bg-burgundy-500 
+                                @elseif(Auth::user()->isOperator()) bg-gold-400 
+                                @else bg-slate-400 @endif">
+                            </span>
+                            <span class="font-mono text-[10px] sm:text-[11px] font-bold">{{ Auth::user()->role }}</span>
+                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+
+                        <div id="demo-menu" class="hidden absolute right-0 mt-2 w-64 bg-navy-850 border border-navy-700 rounded-xl shadow-2xl z-50 p-2">
+                            <div class="px-2 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-navy-700">
+                                {{ __('app.switch_account') }} (UAS Demo)
+                            </div>
+                            <div class="mt-1 space-y-1">
+                                <form action="{{ route('auth.switch-account') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="role" value="ADMIN">
+                                    <button type="submit" class="w-full text-left flex items-center justify-between p-2 rounded-lg hover:bg-navy-800 text-xs text-slate-200 transition">
+                                        <div>
+                                            <div class="font-bold text-burgundy-400">ADMIN</div>
+                                            <div class="text-[11px] text-slate-400">Alexander Vance</div>
+                                        </div>
+                                        @if(Auth::user()->isAdmin()) <span class="text-gold-400 font-bold">✓</span> @endif
+                                    </button>
+                                </form>
+                                <form action="{{ route('auth.switch-account') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="role" value="OPERATOR">
+                                    <button type="submit" class="w-full text-left flex items-center justify-between p-2 rounded-lg hover:bg-navy-800 text-xs text-slate-200 transition">
+                                        <div>
+                                            <div class="font-bold text-gold-400">OPERATOR</div>
+                                            <div class="text-[11px] text-slate-400">Budi Santoso</div>
+                                        </div>
+                                        @if(Auth::user()->isOperator()) <span class="text-gold-400 font-bold">✓</span> @endif
+                                    </button>
+                                </form>
+                                <form action="{{ route('auth.switch-account') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="role" value="CUSTOMER">
+                                    <button type="submit" class="w-full text-left flex items-center justify-between p-2 rounded-lg hover:bg-navy-800 text-xs text-slate-200 transition">
+                                        <div>
+                                            <div class="font-bold text-slate-300">CUSTOMER</div>
+                                            <div class="text-[11px] text-slate-400">Sultan Iskandar</div>
+                                        </div>
+                                        @if(Auth::user()->isCustomer()) <span class="text-gold-400 font-bold">✓</span> @endif
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Logout Button (Desktop / Tablet) -->
@@ -789,6 +850,38 @@
                             <span>{{ __('app.nav_api_docs') }}</span>
                         </a>
                     </nav>
+
+                    <!-- Role Switcher in Mobile Drawer (Logs out & redirects to /login) -->
+                    @auth
+                        <div class="pt-3 border-t border-navy-750 space-y-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono block">
+                                {{ __('app.switch_account') }} (UAS Demo)
+                            </span>
+                            <div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono font-bold">
+                                <form action="{{ route('auth.switch-account') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="role" value="ADMIN">
+                                    <button type="submit" class="w-full p-2 rounded-lg text-center border transition {{ Auth::user()->isAdmin() ? 'bg-burgundy-900/60 border-burgundy-500 text-burgundy-200' : 'bg-navy-800 border-navy-700 text-slate-400 hover:text-white' }}">
+                                        ADMIN
+                                    </button>
+                                </form>
+                                <form action="{{ route('auth.switch-account') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="role" value="OPERATOR">
+                                    <button type="submit" class="w-full p-2 rounded-lg text-center border transition {{ Auth::user()->isOperator() ? 'bg-gold-600/20 border-gold-500 text-gold-300' : 'bg-navy-800 border-navy-700 text-slate-400 hover:text-white' }}">
+                                        OPERATOR
+                                    </button>
+                                </form>
+                                <form action="{{ route('auth.switch-account') }}" method="POST">
+                                    @csrf
+                                    <input type="hidden" name="role" value="CUSTOMER">
+                                    <button type="submit" class="w-full p-2 rounded-lg text-center border transition {{ Auth::user()->isCustomer() ? 'bg-slate-700 border-slate-400 text-white' : 'bg-navy-800 border-navy-700 text-slate-400 hover:text-white' }}">
+                                        CUSTOMER
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    @endauth
                 </div>
 
                 <!-- Mobile Drawer Footer (Language Switcher + Logout) -->

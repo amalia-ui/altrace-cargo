@@ -242,7 +242,7 @@
                             </svg>
                         </span>
                         <input type="email" name="email" id="input-email" required 
-                               value="{{ old('email', 'admin@cargotrace.com') }}" 
+                               value="{{ old('email', request('email', 'admin@cargotrace.com')) }}" 
                                placeholder="user@cargotrace.com"
                                class="w-full bg-navy-950 border border-navy-700 rounded-xl pl-10 pr-4 py-2.5 text-xs text-white outline-none focus:border-gold-400 glow-input font-mono transition">
                     </div>
@@ -260,7 +260,8 @@
                             </svg>
                         </span>
                         <input type="password" name="password" id="input-password" required 
-                               value="password123"
+                               value=""
+                               placeholder="••••••••••••"
                                class="w-full bg-navy-950 border border-navy-700 rounded-xl pl-10 pr-11 py-2.5 text-xs text-white outline-none focus:border-gold-400 glow-input font-mono transition">
                         
                         <!-- Toggle Show/Hide Button -->
@@ -319,7 +320,7 @@
                         <span class="block text-[11px] font-bold text-gold-300 font-mono group-hover:scale-105 transition-transform">OPERATOR</span>
                         <span class="block text-[9px] text-slate-400 truncate">Budi Santoso</span>
                     </button>
-                    <button type="button" onclick="fillDemo('customer@cargotrace.com')" 
+                    <button type="button" onclick="fillDemo('sultan@cargotrace.com')" 
                             class="p-2.5 rounded-xl bg-navy-950 border border-slate-600 hover:bg-navy-800 text-center transition group">
                         <span class="block text-[11px] font-bold text-slate-300 font-mono group-hover:scale-105 transition-transform">CUSTOMER</span>
                         <span class="block text-[9px] text-slate-400 truncate">Sultan Iskandar</span>

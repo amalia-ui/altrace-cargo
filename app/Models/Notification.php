@@ -33,4 +33,27 @@ class Notification extends Model
     {
         return $this->belongsTo(Shipment::class);
     }
+
+    /**
+     * Broadcast an in-app shipment notification to the cargo owner and operational staff.
+     */
+    public static function notifyShipmentStakeholders(Shipment $shipment, string $type, string $title, string $message): void
+    {
+        $recipientIds = User::whereIn('role', ['ADMIN', 'OPERATOR'])
+            ->pluck('id')
+            ->push($shipment->customer_id)
+            ->filter()
+            ->unique();
+
+        foreach ($recipientIds as $userId) {
+            static::create([
+                'user_id' => $userId,
+                'shipment_id' => $shipment->id,
+                'type' => $type,
+                'title' => $title,
+                'message' => $message,
+                'is_read' => false,
+            ]);
+        }
+    }
 }

@@ -624,6 +624,61 @@ class ShipmentSeeder extends Seeder
         $this->seedEvents($s10, [
             ['event_type' => 'STATUS_CHANGE', 'status' => 'DELIVERED', 'loc' => $lyoLand, 'time' => Carbon::now()->subHours(4), 'desc' => 'Truck arrived at Lyon Logistics Park. Electronic CMR signed by consignee.'],
         ]);
+
+        // ========================================================
+        // SEED INITIAL SHIPMENT BELL NOTIFICATIONS FOR ALL ROLES
+        // ========================================================
+        $seedNotifications = [
+            [
+                'shipment' => $s5,
+                'type' => 'EXCEPTION_TRIGGERED',
+                'title' => "Alert: WEATHER_DELAY on {$s5->shipment_number}",
+                'message' => 'South Atlantic cyclone weather delay detected (+32h delay vs ETA).',
+            ],
+            [
+                'shipment' => $s1,
+                'type' => 'DELAY_ALERT',
+                'title' => "Delay Detected: {$s1->shipment_number}",
+                'message' => 'MV Nusantara Voyager experiencing +4h schedule drift entering Gulf of Aden.',
+            ],
+            [
+                'shipment' => $s6,
+                'type' => 'STATUS_UPDATE',
+                'title' => "Tracking Update: {$s6->shipment_number}",
+                'message' => 'Cargolux Boeing 747-8F approaching Southeast Asian FIR zone on schedule.',
+            ],
+            [
+                'shipment' => $s8,
+                'type' => 'STATUS_UPDATE',
+                'title' => "Tracking Update: {$s8->shipment_number}",
+                'message' => 'Volvo FH16 Multi-Axle passed KM 88 Rest Area Cipularang.',
+            ],
+            [
+                'shipment' => $s10,
+                'type' => 'STATUS_UPDATE',
+                'title' => "Shipment DELIVERED: {$s10->shipment_number}",
+                'message' => 'Mercedes Actros arrived at Lyon Logistics Park and electronic CMR signed.',
+            ],
+        ];
+
+        foreach ($seedNotifications as $notif) {
+            $ship = $notif['shipment'];
+            $targets = collect([$admin?->id, $operator?->id, $ship->customer_id])->filter()->unique();
+            foreach ($targets as $uid) {
+                Notification::firstOrCreate(
+                    [
+                        'user_id' => $uid,
+                        'shipment_id' => $ship->id,
+                        'title' => $notif['title'],
+                    ],
+                    [
+                        'type' => $notif['type'],
+                        'message' => $notif['message'],
+                        'is_read' => false,
+                    ]
+                );
+            }
+        }
     }
 
     protected function seedItems(Shipment $shipment, array $items): void

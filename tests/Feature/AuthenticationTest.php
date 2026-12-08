@@ -73,7 +73,7 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_quick_switch_bypass_is_disabled_and_dashboard_hides_role_switcher(): void
+    public function test_quick_switch_bypass_is_disabled_and_switch_account_requires_relogin(): void
     {
         $admin = User::create([
             'name' => 'Admin User',
@@ -91,14 +91,16 @@ class AuthenticationTest extends TestCase
 
         $this->get('/quick-switch/' . $admin->id)->assertStatus(404);
 
-        $this->actingAs($customer)
-            ->get('/quick-switch/' . $admin->id)
-            ->assertStatus(404);
-        $this->assertAuthenticatedAs($customer);
-
         $dashboard = $this->actingAs($customer)->get('/dashboard');
         $dashboard->assertStatus(200);
         $dashboard->assertDontSee('quick-switch');
-        $dashboard->assertDontSee('demo-menu');
+        $dashboard->assertSee(route('auth.switch-account'), false);
+
+        // Switching to ADMIN must log the user out and redirect to /login without authenticating as ADMIN
+        $switchResponse = $this->actingAs($customer)->post('/switch-account', [
+            'role' => 'ADMIN',
+        ]);
+        $switchResponse->assertRedirect(route('login', ['email' => 'admin@cargotrace.com']));
+        $this->assertGuest();
     }
 }

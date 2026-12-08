@@ -71,15 +71,13 @@ class TrackingService
 
         $shipment->save();
 
-        // Send In-App notification to customer
-        Notification::create([
-            'user_id' => $shipment->customer_id,
-            'shipment_id' => $shipment->id,
-            'type' => $event->is_exception ? 'EXCEPTION_TRIGGERED' : 'STATUS_UPDATE',
-            'title' => "Tracking Update: {$shipment->shipment_number}",
-            'message' => "{$event->description} ({$event->location_name})",
-            'is_read' => false,
-        ]);
+        // Send In-App notification to customer and operational staff
+        Notification::notifyShipmentStakeholders(
+            $shipment,
+            $event->is_exception ? 'EXCEPTION_TRIGGERED' : 'STATUS_UPDATE',
+            "Tracking Update: {$shipment->shipment_number}",
+            "{$event->description} ({$event->location_name})"
+        );
 
         AuditService::log(
             $actor,

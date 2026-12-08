@@ -90,15 +90,13 @@ class ExceptionService
             $shipment->save();
         }
 
-        // Notify customer
-        Notification::create([
-            'user_id' => $shipment->customer_id,
-            'shipment_id' => $shipment->id,
-            'type' => 'EXCEPTION_TRIGGERED',
-            'title' => "Alert: {$type} on {$shipment->shipment_number}",
-            'message' => $exception->description,
-            'is_read' => false,
-        ]);
+        // Notify customer and operational staff
+        Notification::notifyShipmentStakeholders(
+            $shipment,
+            'EXCEPTION_TRIGGERED',
+            "Alert: {$type} on {$shipment->shipment_number}",
+            $exception->description
+        );
 
         AuditService::log(
             $actor,
@@ -150,15 +148,13 @@ class ExceptionService
                 'is_exception' => false,
             ]);
 
-            // Notify customer of resolution
-            Notification::create([
-                'user_id' => $shipment->customer_id,
-                'shipment_id' => $shipment->id,
-                'type' => 'EXCEPTION_RESOLVED',
-                'title' => "Resolved: {$exception->exception_type} on {$shipment->shipment_number}",
-                'message' => $notes ?? 'Exception has been successfully cleared. Shipment operations resuming.',
-                'is_read' => false,
-            ]);
+            // Notify customer and operational staff of resolution
+            Notification::notifyShipmentStakeholders(
+                $shipment,
+                'EXCEPTION_RESOLVED',
+                "Resolved: {$exception->exception_type} on {$shipment->shipment_number}",
+                $notes ?? 'Exception has been successfully cleared. Shipment operations resuming.'
+            );
         }
 
         $exception->save();
