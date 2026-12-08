@@ -72,4 +72,33 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect('/login');
         $this->assertGuest();
     }
+
+    public function test_quick_switch_bypass_is_disabled_and_dashboard_hides_role_switcher(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin User',
+            'email' => 'admin@cargotrace.com',
+            'password' => bcrypt('secret123'),
+            'role' => 'ADMIN',
+        ]);
+
+        $customer = User::create([
+            'name' => 'Customer User',
+            'email' => 'customer@cargotrace.com',
+            'password' => bcrypt('secret123'),
+            'role' => 'CUSTOMER',
+        ]);
+
+        $this->get('/quick-switch/' . $admin->id)->assertStatus(404);
+
+        $this->actingAs($customer)
+            ->get('/quick-switch/' . $admin->id)
+            ->assertStatus(404);
+        $this->assertAuthenticatedAs($customer);
+
+        $dashboard = $this->actingAs($customer)->get('/dashboard');
+        $dashboard->assertStatus(200);
+        $dashboard->assertDontSee('quick-switch');
+        $dashboard->assertDontSee('demo-menu');
+    }
 }

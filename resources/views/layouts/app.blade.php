@@ -367,49 +367,15 @@
                         </div>
                     </div>
 
-                    <!-- Quick Demo Role Switcher for Instructors / Examiners -->
-                    <div class="relative">
-                        <button onclick="document.getElementById('demo-menu').classList.toggle('hidden')" 
-                                class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 border border-navy-700 hover:border-gold-500/50 text-xs font-medium text-slate-200 transition">
-                            <span class="w-2 h-2 rounded-full 
-                                @if(Auth::user()->isAdmin()) bg-burgundy-500 
-                                @elseif(Auth::user()->isOperator()) bg-gold-400 
-                                @else bg-slate-400 @endif">
-                            </span>
-                            <span class="font-mono text-[10px] sm:text-[11px] font-bold">{{ Auth::user()->role }}</span>
-                            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                            </svg>
-                        </button>
-
-                        <div id="demo-menu" class="hidden absolute right-0 mt-2 w-64 bg-navy-850 border border-navy-700 rounded-xl shadow-2xl z-50 p-2">
-                            <div class="px-2 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-navy-700">
-                                {{ __('app.switch_account') }} (UAS Demo)
-                            </div>
-                            <div class="mt-1 space-y-1">
-                                <a href="{{ route('auth.quick-switch', 1) }}" class="flex items-center justify-between p-2 rounded-lg hover:bg-navy-800 text-xs text-slate-200">
-                                    <div>
-                                        <div class="font-bold text-burgundy-400">ADMIN</div>
-                                        <div class="text-[11px] text-slate-400">Alexander Vance</div>
-                                    </div>
-                                    @if(Auth::id() === 1) <span class="text-gold-400 font-bold">✓</span> @endif
-                                </a>
-                                <a href="{{ route('auth.quick-switch', 2) }}" class="flex items-center justify-between p-2 rounded-lg hover:bg-navy-800 text-xs text-slate-200">
-                                    <div>
-                                        <div class="font-bold text-gold-400">OPERATOR</div>
-                                        <div class="text-[11px] text-slate-400">Budi Santoso</div>
-                                    </div>
-                                    @if(Auth::id() === 2) <span class="text-gold-400 font-bold">✓</span> @endif
-                                </a>
-                                <a href="{{ route('auth.quick-switch', 3) }}" class="flex items-center justify-between p-2 rounded-lg hover:bg-navy-800 text-xs text-slate-200">
-                                    <div>
-                                        <div class="font-bold text-slate-300">CUSTOMER</div>
-                                        <div class="text-[11px] text-slate-400">Sultan Iskandar</div>
-                                    </div>
-                                    @if(Auth::id() === 3) <span class="text-gold-400 font-bold">✓</span> @endif
-                                </a>
-                            </div>
-                        </div>
+                    <!-- Active Role Badge (Re-login via Logout required to switch accounts) -->
+                    <div class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-navy-800 border border-navy-700 text-xs font-medium text-slate-200"
+                         title="{{ __('app.active_account') }}: {{ Auth::user()->role }}">
+                        <span class="w-2 h-2 rounded-full 
+                            @if(Auth::user()->isAdmin()) bg-burgundy-500 
+                            @elseif(Auth::user()->isOperator()) bg-gold-400 
+                            @else bg-slate-400 @endif">
+                        </span>
+                        <span class="font-mono text-[10px] sm:text-[11px] font-bold">{{ Auth::user()->role }}</span>
                     </div>
 
                     <!-- Logout Button (Desktop / Tablet) -->
@@ -823,26 +789,6 @@
                             <span>{{ __('app.nav_api_docs') }}</span>
                         </a>
                     </nav>
-
-                    <!-- Quick Switcher in Mobile Drawer -->
-                    @auth
-                        <div class="pt-3 border-t border-navy-750 space-y-2">
-                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 font-mono block">
-                                {{ __('app.switch_account') }} (UAS Demo)
-                            </span>
-                            <div class="grid grid-cols-3 gap-1.5 text-[10px] font-mono font-bold">
-                                <a href="{{ route('auth.quick-switch', 1) }}" class="p-2 rounded-lg text-center border transition {{ Auth::id() === 1 ? 'bg-burgundy-900/60 border-burgundy-500 text-burgundy-200' : 'bg-navy-800 border-navy-700 text-slate-400 hover:text-white' }}">
-                                    ADMIN
-                                </a>
-                                <a href="{{ route('auth.quick-switch', 2) }}" class="p-2 rounded-lg text-center border transition {{ Auth::id() === 2 ? 'bg-gold-600/20 border-gold-500 text-gold-300' : 'bg-navy-800 border-navy-700 text-slate-400 hover:text-white' }}">
-                                    OPERATOR
-                                </a>
-                                <a href="{{ route('auth.quick-switch', 3) }}" class="p-2 rounded-lg text-center border transition {{ Auth::id() === 3 ? 'bg-slate-700 border-slate-400 text-white' : 'bg-navy-800 border-navy-700 text-slate-400 hover:text-white' }}">
-                                    CUSTOMER
-                                </a>
-                            </div>
-                        </div>
-                    @endauth
                 </div>
 
                 <!-- Mobile Drawer Footer (Language Switcher + Logout) -->

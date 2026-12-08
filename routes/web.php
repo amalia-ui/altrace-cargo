@@ -24,8 +24,6 @@ Route::get('/set-locale/{lang}', function ($lang) {
     return redirect()->back();
 })->name('set-locale');
 
-Route::get('/quick-switch/{userId}', [AuthController::class, 'quickSwitch'])->name('auth.quick-switch');
-
 // Authentication Routes
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

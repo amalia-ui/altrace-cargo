@@ -90,21 +90,4 @@ class AuthController extends Controller
 
         return redirect()->route('login')->with('success', __('messages.logout_success'));
     }
-
-    /**
-     * One-click demo account switcher for instructor testing and demonstrations.
-     */
-    public function quickSwitch(int $userId)
-    {
-        $targetUser = User::findOrFail($userId);
-        Auth::login($targetUser);
-        request()->session()->regenerate();
-
-        AuditService::log($targetUser, 'DEMO_SWITCH', 'User', $targetUser->id, null, null, "Instructor / tester switched session to {$targetUser->email} ({$targetUser->role})");
-
-        return redirect()->route('dashboard')->with('success', __('messages.demo_switched', [
-            'name' => $targetUser->name,
-            'role' => $targetUser->role,
-        ]));
-    }
 }
