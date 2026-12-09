@@ -1,0 +1,165 @@
+================================================================================
+MANUAL INSTALASI DAN CARA MENJALANKAN PROJECT
+ALTRACE CARGO (CargoTrace) - Global Shipment Visibility & Tracking Platform
+================================================================================
+
+Nama Aplikasi     : ALTRACE CARGO (CargoTrace)
+Framework         : Laravel 12 (PHP 8.2+) & MySQL / MariaDB
+Repository GitHub : https://github.com/amalia-ui/altrace-cargo
+Live Hosting URL  : https://altracecargo.great-site.net
+
+--------------------------------------------------------------------------------
+1. KEBUTUHAN SISTEM (PREREQUISITES)
+--------------------------------------------------------------------------------
+Pastikan perangkat komputer/laptop sudah terpasang:
+1. PHP >= 8.2 (diuji pada PHP 8.2.12) dengan ekstensi aktif:
+   - pdo_mysql, mbstring, openssl, curl, json, fileinfo, tokenizer, xml, ctype
+2. Composer 2.x (Dependency Manager PHP)
+3. MySQL / MariaDB (diuji pada MariaDB 10.4.32 melalui XAMPP)
+4. Web Server Apache (XAMPP) atau built-in server Laravel (`php artisan serve`)
+5. Git (untuk clone repository dari GitHub)
+6. Koneksi Internet (untuk memuat Tailwind CSS CDN, Leaflet.js, Chart.js,
+   basemap peta OpenStreetMap/Esri, serta API Open-Meteo, Nominatim, & OpenSky)
+
+--------------------------------------------------------------------------------
+2. CARA INSTALASI PROJECT DI LOKAL (XAMPP + LARAVEL)
+--------------------------------------------------------------------------------
+
+Langkah 1: Unduh / Clone Source Code Project
+Buka Terminal / CMD / PowerShell, arahkan ke folder htdocs XAMPP, lalu clone:
+    cd C:\xampp\htdocs
+    git clone https://github.com/amalia-ui/altrace-cargo.git "CARGO TRACE"
+    cd "CARGO TRACE"
+
+(Jika sudah memiliki folder project atau ekstrak ZIP, cukup buka terminal di
+dalam folder project tersebut: cd "C:\xampp\htdocs\CARGO TRACE")
+
+Langkah 2: Install Library & Dependency Backend (Composer)
+Jalankan perintah berikut di terminal dalam folder project:
+    composer install --no-interaction --prefer-dist
+
+Langkah 3: Salin dan Konfigurasi File Environment (.env)
+Salin file template .env.example menjadi .env:
+    copy .env.example .env
+
+Buka file .env lalu pastikan pengaturan database sesuai MySQL lokal Anda:
+    APP_NAME="ALTRACE CARGO"
+    APP_ENV=local
+    APP_DEBUG=true
+    APP_URL=http://127.0.0.1:8000
+    APP_LOCALE=id
+
+    DB_CONNECTION=mysql
+    DB_HOST=127.0.0.1
+    DB_PORT=3306
+    DB_DATABASE=cargotrace
+    DB_USERNAME=root
+    DB_PASSWORD=
+
+Langkah 4: Generate Application Encryption Key
+Jalankan perintah berikut untuk membuat APP_KEY secara otomatis di file .env:
+    php artisan key:generate
+
+Langkah 5: Nyalakan XAMPP dan Buat Database MySQL
+1. Buka XAMPP Control Panel -> klik tombol "Start" pada Apache dan MySQL.
+2. Buka http://localhost/phpmyadmin di browser, klik "New" / "Baru", lalu buat
+   database dengan nama:
+       cargotrace
+   Atau melalui terminal MySQL:
+       mysql -u root -e "CREATE DATABASE IF NOT EXISTS cargotrace CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+Langkah 6: Migrasi Tabel dan Isi Data Awal (Migration & Seeder)
+Jalankan perintah berikut untuk membuat seluruh tabel dan mengisi data dummy
+(4 akun demo, pengaturan sistem, 50 hub/pelabuhan, 15 carrier, 10 shipment
+beserta item manifest, tracking event, exception, dan notifikasi lonceng):
+    php artisan migrate:fresh --seed
+
+Langkah 7: Bersihkan Cache Konfigurasi (Opsional)
+    php artisan config:clear
+    php artisan cache:clear
+
+Langkah 8: Menjalankan Website di Browser
+Jalankan server lokal Laravel melalui terminal:
+    php artisan serve
+
+Buka browser (Chrome / Edge), lalu akses alamat:
+    http://127.0.0.1:8000/login
+
+(Alternatif melalui Apache XAMPP tanpa `php artisan serve`:
+ buka http://localhost/CARGO%20TRACE/public/login)
+
+--------------------------------------------------------------------------------
+3. CARA INSTALASI / DEPLOY DI SHARED HOSTING (INFINITYFREE)
+--------------------------------------------------------------------------------
+1. Buka phpMyAdmin pada panel hosting (misalnya database if0_43575385_cargotrace_db),
+   pilih tab "Import", lalu unggah file backup database (.sql).
+2. Ekstrak dan unggah seluruh isi project (termasuk folder `vendor/`, file `.htaccess`
+   di root yang mengarah ke folder `public/`, dan file `.env`) ke direktori `htdocs/`
+   menggunakan FileZilla (FTP) atau Online File Manager.
+3. Sesuaikan isi `.env` pada hosting:
+   - APP_ENV=production
+   - APP_URL=https://altracecargo.great-site.net (sesuai domain aktif)
+   - DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD sesuai detail MySQL hosting.
+4. Akses domain hosting di browser untuk mulai menggunakan aplikasi.
+
+--------------------------------------------------------------------------------
+4. AKUN PENGUJIAN (SEED DEFAULT)
+--------------------------------------------------------------------------------
+Silakan login menggunakan kredensial berikut (semua password: password123):
+
+1. Administrator (Hak Akses Penuh):
+   - Email    : admin@cargotrace.com
+   - Password : password123
+
+2. Logistics Operator (Manajemen Pengiriman, Tracking, Exception, Laporan SLA):
+   - Email    : operator@cargotrace.com
+   - Password : password123
+
+3. Customer 1 (Portal Pelanggan - Sultan Iskandar):
+   - Email    : sultan@cargotrace.com
+   - Password : password123
+
+4. Customer 2 (Portal Pelanggan - Elena Rostova):
+   - Email    : customer@cargotrace.com
+   - Password : password123
+
+Catatan: Di halaman /login tersedia tombol pengisi kredensial cepat (1-Click).
+Saat sudah masuk dan memilih menu "Ganti Akun Demo" di kanan atas, sistem akan
+otomatis logout dan mengarahkan kembali ke halaman /login untuk login ulang.
+
+--------------------------------------------------------------------------------
+5. CARA MENJALANKAN PENGUJIAN OTOMATIS (PHPUNIT)
+--------------------------------------------------------------------------------
+Untuk memverifikasi seluruh fitur (autentikasi, otorisasi 3 peran, state machine
+shipment, kalkulasi ETA/delay, peta, webhook GPS/AIS/ADS-B, lokalisasi, & API):
+    php artisan test
+
+Hasil terverifikasi: 55 passed (220 assertions).
+
+--------------------------------------------------------------------------------
+6. CARA PENGUJIAN REST API (POSTMAN)
+--------------------------------------------------------------------------------
+1. Buka aplikasi Postman.
+2. Klik "Import", lalu pilih file `ALTRACE_CARGO_API.postman_collection.json`
+   yang berada di folder utama project.
+3. Jalankan endpoint `POST /api/login` menggunakan email & password demo untuk
+   memperoleh Bearer Token (Laravel Sanctum).
+4. Masukkan token tersebut pada tab Authorization (Bearer Token) untuk menguji
+   endpoint `/api/shipments`, `/api/shipments/{id}/tracking`, `/api/exceptions`,
+   `/api/carriers`, `/api/locations`, `/api/external/weather`, `/api/external/geocode`,
+   serta endpoint telemetri (`/api/tracking/gps-ping`, `ais-ingest`, `adsb-ingest`).
+
+--------------------------------------------------------------------------------
+7. TROUBLESHOOTING UMUM SAAT INSTALASI
+--------------------------------------------------------------------------------
+- Error "SQLSTATE[HY000] [2002] No connection could be made":
+  -> Pastikan service MySQL di XAMPP Control Panel sudah berstatus Running (hijau).
+- Error "No application encryption key has been specified":
+  -> Pastikan file `.env` sudah ada dan jalankan `php artisan key:generate`.
+- Halaman tampil polos atau peta tidak muncul:
+  -> Periksa koneksi internet karena CDN Tailwind, Leaflet, Chart.js, serta tile
+     peta OpenStreetMap/Esri dimuat secara online.
+- Error 404 saat membuka route di Apache/Hosting:
+  -> Pastikan file `.htaccess` di folder root dan `public/.htaccess` ikut terunggah
+     dan modul `mod_rewrite` Apache aktif.
+================================================================================
